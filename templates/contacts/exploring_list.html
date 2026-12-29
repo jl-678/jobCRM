@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Exploring contacts{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h1 class="h2 mb-0">Exploring</h1><a class="btn btn-primary" href="{% url 'exploring_contacts:create' %}">Save a person</a></div>
+{% include 'partials/exploring_tabs.html' %}
+<p>Keep people you might want to reconnect with here. Choose <strong>Convert to contact</strong> when you are ready to act.</p>
+<form method="get" class="row g-2 align-items-end mb-3">
+<input type="hidden" name="status" value="{{ status }}"><input type="hidden" name="sort" value="{{ sort }}">
+<div class="col-md-6"><label for="saved-contact-search" class="form-label">Search people, companies or notes</label><input id="saved-contact-search" class="form-control" name="q" value="{{ q }}" maxlength="200"></div>
+<div class="col-md-3"><label for="saved-contact-interest" class="form-label">Interest</label><select id="saved-contact-interest" class="form-select" name="interest"><option value="">All interests</option>{% for value,label in interests %}<option value="{{ value }}" {% if interest == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><button class="btn btn-outline-primary">Filter</button> <a href="{% url 'exploring_contacts:list' %}?reset=1">Reset</a></div>
+</form>
+<nav aria-label="Saved contact status" class="nav nav-pills gap-2 mb-3">{% for value,label in statuses %}<a class="nav-link {% if status == value %}active{% endif %}" {% if status == value %}aria-current="page"{% endif %} href="{% querystring status=value page=None %}">{{ label }}</a>{% endfor %}</nav>
+<div class="table-responsive"><table class="table table-striped align-middle">
+<caption>People saved for consideration. Converting opens their normal contact record.</caption>
+<thead><tr>{% for header in sort_headers %}<th scope="col" aria-sort="{{ header.direction }}"><a href="{% querystring sort=header.next_sort page=None %}">{{ header.label }}{% if header.direction == 'ascending' %} ↑{% elif header.direction == 'descending' %} ↓{% endif %}</a></th>{% endfor %}<th scope="col">Why reconnect / notes</th><th scope="col">Actions</th></tr></thead>
+<tbody>{% for item in object_list %}<tr>
+<td><a href="{{ item.get_absolute_url }}">{{ item }}</a>{% if item.linkedin_url %}<div><a href="{{ item.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>{% endif %}{% if item.email %}<div class="small text-break">{{ item.email }}</div>{% endif %}</td>
+<td>{{ item.company_name|default:'—' }}{% if item.job_title %}<div class="small text-body-secondary">{{ item.job_title }}</div>{% endif %}</td>
+<td>{{ item.get_interest_display }}</td><td class="text-break">{{ item.notes|truncatechars:180|linebreaksbr }}</td>
+<td>{% if item.status == 'exploring' %}
+<div class="d-inline-flex flex-nowrap align-items-center gap-2 text-nowrap">
+<a class="btn btn-primary btn-sm" href="{% url 'exploring_contacts:convert' item.pk %}">Convert to contact</a>
+<a class="btn btn-outline-secondary btn-sm" href="{% url 'exploring_contacts:edit' item.pk %}">Edit</a>
+<form method="post" action="{% url 'exploring_contacts:dismiss' item.pk %}" class="m-0">{% csrf_token %}<button type="submit" class="btn btn-outline-secondary btn-sm">Dismiss</button></form>
+</div>
+{% elif item.status == 'converted' %}{% if item.converted_contact_id %}<a href="{{ item.converted_contact.get_absolute_url }}">Open contact</a>{% else %}Linked contact deleted{% endif %}{% else %}<form method="post" action="{% url 'exploring_contacts:restore' item.pk %}">{% csrf_token %}<button class="btn btn-outline-primary btn-sm">Restore to Explore</button></form>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="5">No saved people in this view.</td></tr>{% endfor %}</tbody></table></div>
+{% if is_paginated %}<nav aria-label="Pages">{% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">Previous</a>{% endif %} Page {{ page_obj.number }} of {{ paginator.num_pages }} {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}</nav>{% endif %}
+{% endblock %}

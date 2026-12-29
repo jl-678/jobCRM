@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ title }}</h1>
+  <a href="{{ cancel_url }}">{{ cancel_label|default:'Back to contacts' }}</a>
+</div>
+<form method="post" class="card card-body contact-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="row g-3">
+    {% for field in form %}
+      {% if field.name != 'create_company' %}
+      <div {% if field.name == 'company' and inline_form %}data-existing-company{% elif field.name == 'job' %}data-existing-job{% endif %} class="{% if field.name == 'notes' %}col-12{% else %}col-md-6{% endif %}">
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      </div>
+      {% if field.name == 'company' and inline_form %}
+        <div class="col-12">
+          {% include 'partials/inline_related_form.html' with toggle=form.create_company related_title='New company' %}
+        </div>
+      {% endif %}
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="d-flex gap-2 mt-3">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
+  </div>
+</form>
+{% if inline_form %}<script src="{% static 'js/inline-related-form.js' %}" defer></script>{% endif %}
+{% if form.job %}<script src="{% static 'js/contact-form.js' %}" defer></script>{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Job Search CRM{% endblock %} · Job Search CRM</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false}'>
+  <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/external-links.js' %}" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="visually-hidden-focusable">Skip to content</a>
+  <header class="border-bottom bg-white">
+    <nav class="navbar navbar-expand" aria-label="Main navigation">
+      <div class="container flex-wrap gap-2">
+        <a class="navbar-brand fw-semibold" href="{% url 'dashboard:today' %}">Job Search CRM</a>
+        {% if user.is_authenticated %}
+          <ul class="navbar-nav flex-wrap me-auto">
+            <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:today' %}" {% if request.resolver_match.namespace == 'dashboard' %}aria-current="page"{% endif %}>Today</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'contacts:list' %}" {% if request.resolver_match.namespace == 'contacts' %}aria-current="page"{% endif %}>Contacts</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'jobs:list' %}" {% if request.resolver_match.namespace == 'jobs' %}aria-current="page"{% endif %}>Jobs</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'exploring:list' %}" {% if request.resolver_match.namespace == 'exploring' or request.resolver_match.namespace == 'exploring_contacts' %}aria-current="page"{% endif %}>Exploring</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'activities:list' %}" {% if request.resolver_match.namespace == 'activities' %}aria-current="page"{% endif %}>Activities</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'tasks:list' %}" {% if request.resolver_match.namespace == 'tasks' %}aria-current="page"{% endif %}>Tasks</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'outbound_email:list' %}" {% if request.resolver_match.namespace == 'outbound_email' %}aria-current="page"{% endif %}>Email</a></li>
+          </ul>
+          <ul class="navbar-nav flex-wrap align-items-center">
+            <li class="nav-item"><a class="nav-link" href="{% url 'companies:list' %}" {% if request.resolver_match.namespace == 'companies' %}aria-current="page"{% endif %}>Companies</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'accounts:detail' %}" {% if request.resolver_match.namespace == 'accounts' and request.resolver_match.url_name == 'detail' %}aria-current="page"{% endif %}>Account</a></li>
+            {% if user.is_staff %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Administration</a></li>
+            {% endif %}
+            <li class="nav-item">
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-secondary btn-sm ms-2">Log out</button>
+              </form>
+            </li>
+          </ul>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main id="main-content" class="container py-4" tabindex="-1">
+    {% for message in messages %}
+      <div class="alert alert-info" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

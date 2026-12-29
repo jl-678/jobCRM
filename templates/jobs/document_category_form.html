@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Edit document category{% endblock %}
+{% block content %}
+<h1 class="h3">Edit document category</h1>
+<p class="text-break">{{ object.original_filename }} · <a href="{{ object.job.get_absolute_url }}">{{ object.job }}</a></p>
+<form method="post" class="card card-body">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="mb-3">{{ form.document_type.label_tag }} {{ form.document_type }} {{ form.document_type.errors }}</div>
+  <div><button class="btn btn-primary" type="submit">Save category</button> <a class="btn btn-outline-secondary" href="{{ object.job.get_absolute_url }}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+body { background-color: #f7f8fa; }
+.navbar .nav-link[aria-current="page"] { font-weight: 600; text-decoration: underline; }
+.login-card { max-width: 28rem; }
+.account-details { max-width: 42rem; }
+.errorlist { color: var(--bs-danger); padding-left: 1.25rem; }
+
+.contact-form label { margin-bottom: .25rem; font-size: .875rem; font-weight: 600; }
+.contact-form .errorlist { margin-bottom: 0; }
+.contact-details dt, .contact-details dd { margin-bottom: .5rem; overflow-wrap: anywhere; }
+.job-description { max-height: 28rem; overflow-y: auto; }
+.activity-notes { max-width: 960px; line-height: 1.65; }
+.contact-choices { max-height: 16rem; overflow-y: auto; }

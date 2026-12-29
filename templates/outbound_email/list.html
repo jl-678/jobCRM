@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Email records{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2"><h1 class="h3">Email records</h1><a href="{% url 'accounts:detail' %}">Account settings</a></div>
+<p><a href="{% url 'outbound_email:list' %}?reset=1">Reset filters</a></p>
+<p>Drafts and attempts are separate from the activity history. Accepted outreach creates an Email activity. Manual Log Activity remains available.</p>
+<form method="get" class="d-flex flex-wrap gap-2 mb-3"><label class="visually-hidden" for="email-status">Status</label><select id="email-status" class="form-select w-auto" name="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% if request.GET.contact %}<input type="hidden" name="contact" value="{{ request.GET.contact }}">{% endif %}{% if request.GET.job %}<input type="hidden" name="job" value="{{ request.GET.job }}">{% endif %}<button class="btn btn-outline-primary">Filter</button></form>
+<div class="table-responsive"><table class="table"><thead><tr><th>Subject</th><th>Recipient</th><th>Contact</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead><tbody>{% for email in object_list %}<tr><td><a href="{{ email.get_absolute_url }}">{{ email }}</a>{% if email.purpose == 'test' %} · Test{% endif %}{% if email.is_simulated %} · Simulated{% endif %}</td><td class="text-break">{{ email.recipient|default:'—' }}</td><td>{{ email.contact|default:'—' }}</td><td>{{ email.get_status_display }}</td><td>{{ email.updated_at }}</td><td>{% include 'outbound_email/delete_button.html' %}</td></tr>{% empty %}<tr><td colspan="6">No email records.</td></tr>{% endfor %}</tbody></table></div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

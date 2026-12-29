@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Review recovery{% endblock %}
+{% block content %}
+<h1 class="h2">Review recovery</h1>
+<dl class="row">
+  <dt class="col-sm-4">Backup created</dt><dd class="col-sm-8">{{ pending.metadata.created_at }}</dd>
+  <dt class="col-sm-4">Application version</dt><dd class="col-sm-8">{{ pending.metadata.application_version }}</dd>
+  <dt class="col-sm-4">Sign-in administrators</dt><dd class="col-sm-8">{{ pending.administrators|join:', ' }}</dd>
+</dl>
+<details class="mb-3"><summary>Records in this backup</summary>
+<table class="table table-sm"><thead><tr><th>Record type</th><th>Count</th></tr></thead><tbody>
+{% for label, count in pending.metadata.record_counts.items %}<tr><td>{{ label }}</td><td>{{ count }}</td></tr>{% endfor %}
+</tbody></table></details>
+<p class="alert alert-warning">Recovery replaces the current database and uploaded files for every account and workspace. Changes made after this backup will be removed. You will be signed out and must sign in using an account from the backup.</p>
+<p>The app saves a safety backup first and briefly pauses other requests and reminders during recovery. This upload expires after 30 minutes. Restored reminders resume from the backup's state.</p>
+<form method="post" action="{% url 'accounts:recovery_confirm' %}" class="card card-body mb-3">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-danger align-self-start" type="submit">Restore this backup</button>
+</form>
+<form method="post" action="{% url 'accounts:recovery_cancel' recovery_id=pending.id %}">
+  {% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Cancel recovery and remove upload</button>
+</form>
+{% endblock %}

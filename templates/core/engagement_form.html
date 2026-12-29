@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+{% if outreach_suggestion %}<div class="alert alert-info">{{ outreach_suggestion.label }} · Suggested window {{ outreach_suggestion.earliest }} – {{ outreach_suggestion.latest }}. Edit the date below or cancel without creating a task.</div>{% endif %}
+<form method="post" class="card card-body contact-form">
+  {% csrf_token %}{{ form.non_field_errors }}
+  <div class="row g-3">
+    {% for field in form %}
+      {% if field.name != 'create_contact' %}
+      {% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}
+      <div {% if field.name == "populate_date_applied" or field.name == "mark_job_applied" or field.name == "confirm_additional_submission" %}data-application-option="{{ field.name }}"{% endif %} class="{% if field.name == 'completed_task' or field.name == 'subject' and is_activity or field.name == 'notes' or field.name == 'description' or field.name == 'contacts' or field.field.widget.input_type == 'checkbox' %}col-12{% else %}col-md-6{% endif %}">
+        {% if field.name == 'contacts' %}
+          {% include 'partials/contact_selection.html' %}
+        {% elif field.field.widget.input_type == 'checkbox' %}{{ field }} {{ field.label_tag }}{% else %}{{ field.label_tag }} {{ field }}{% endif %}
+        {{ field.errors }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      </div>{% endif %}
+      {% if field.name == 'contacts' and inline_form %}
+        <div class="col-12">
+          {% include 'partials/inline_related_form.html' with toggle=form.create_contact related_title='New contact' %}
+          <p class="form-text">The contact will be linked to this activity and its selected company and job.</p>
+        </div>
+      {% endif %}
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div id="existing-applications" class="small mt-2" aria-live="polite"></div>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    {% if is_activity %}
+    <button id="save-activity" class="btn {% if is_sequence_activity %}btn-outline-primary{% else %}btn-primary{% endif %}" name="action" value="save">Save Activity</button>
+    <button id="save-follow-up" class="btn {% if is_sequence_activity %}btn-primary{% else %}btn-outline-primary{% endif %}" name="action" value="follow_up">{% if is_sequence_activity %}Save and Follow-up Sequence{% else %}Save and Create Follow-Up{% endif %}</button>
+    {% else %}<button class="btn btn-primary">Save Task</button>{% endif %}
+    <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
+  </div>
+</form>
+{{ job_suggestions|json_script:'job-suggestions' }}
+{% if task_networking_types %}{{ task_networking_types|json_script:'task-networking-types' }}<script src="{% static 'js/activity-task.js' %}" defer></script>{% endif %}
+{% if not form.job.field.disabled %}<script src="{% static 'js/relationship-form.js' %}" defer></script>{% endif %}
+{% if inline_form %}<script src="{% static 'js/inline-related-form.js' %}" defer></script>{% endif %}
+{% endblock %}

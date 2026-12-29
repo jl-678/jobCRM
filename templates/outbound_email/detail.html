@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ object }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h1 class="h3">{{ object }}</h1><div class="d-flex align-items-center gap-2"><a href="{% url 'outbound_email:list' %}">Email records</a>{% include 'outbound_email/delete_button.html' with email=object %}</div></div>
+<p><span class="badge {% if object.status == 'accepted' %}text-bg-success{% elif object.status == 'failed' or object.status == 'unknown' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ object.get_status_display }}</span> · {{ object.get_purpose_display }}{% if object.is_simulated %} · Development simulation{% endif %}</p>
+{% if object.status == 'accepted' %}<p>{% if object.is_simulated %}This was a development simulation; no SMTP delivery occurred.{% else %}The SMTP provider accepted this email. Inbox delivery is not confirmed.{% endif %}</p>{% endif %}
+{% if follow_up_actions %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for action in follow_up_actions %}
+    {% if action.task %}<a class="btn btn-primary" href="{{ action.task.get_absolute_url }}">View follow-up task{% if follow_up_actions|length > 1 %}: {{ action.sequence.contact }}{% endif %}</a>
+    {% else %}<a class="btn btn-primary" href="{% url 'outreach:follow_up' action.sequence.pk action.stage %}">Create follow-up task{% if follow_up_actions|length > 1 %}: {{ action.sequence.contact }}{% endif %}</a>{% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% if object.error %}<div class="alert alert-warning">{{ object.error }}</div>{% endif %}
+{% include 'outbound_email/message.html' %}{% if outreach_sequences %}{% include 'outreach/panel.html' %}{% endif %}
+<dl class="row mt-3">
+  <dt class="col-sm-3">Created</dt><dd class="col-sm-9">{{ object.created_at }}</dd>
+  {% if object.attempted_at %}<dt class="col-sm-3">Attempted</dt><dd class="col-sm-9">{{ object.attempted_at }} · {{ object.attempted_by }}</dd>{% endif %}
+  {% if object.accepted_at %}<dt class="col-sm-3">Acceptance recorded</dt><dd class="col-sm-9">{{ object.accepted_at }}</dd>{% endif %}
+  {% if object.message_id %}<dt class="col-sm-3">Message-ID</dt><dd class="col-sm-9 text-break">{{ object.message_id }}</dd>{% endif %}
+</dl>
+<div class="d-flex flex-wrap gap-2">
+{% if object.status == 'draft' %}
+  {% if object.contact and object.purpose == 'outreach' %}<a class="btn btn-primary" href="{% url 'outbound_email:edit' object.pk %}">Edit Draft</a>{% endif %}
+  <a class="btn btn-outline-primary" href="{% url 'outbound_email:preview' object.pk %}">Preview</a>
+{% elif object.status == 'accepted' and object.purpose == 'outreach' %}
+  {% if object.activity %}<a class="btn btn-outline-primary" href="{{ object.activity.get_absolute_url }}">View Activity</a>
+  {% else %}<form method="post" action="{% url 'outbound_email:reconcile' object.pk %}">{% csrf_token %}<button class="btn btn-outline-primary">Create Missing Activity — do not resend</button></form>{% endif %}
+{% elif object.status == 'failed' and object.contact and object.purpose == 'outreach' %}
+  <form method="post" action="{% url 'outbound_email:copy' object.pk %}">{% csrf_token %}<input type="hidden" name="creation_token" value="{{ copy_token }}"><button class="btn btn-outline-primary">Copy to New Draft</button></form>
+{% endif %}
+</div>
+{% if object.status == 'sending' %}
+<p class="mt-3">An attempt is in progress or was interrupted. Do not resend. A stale attempt can be marked Unknown after the recovery interval.</p>
+{% if is_stale and perms.outbound_email.send_email %}<form method="post" action="{% url 'outbound_email:recover' object.pk %}">{% csrf_token %}<button class="btn btn-outline-warning">Mark Interrupted Attempt Unknown</button></form>{% endif %}
+{% endif %}
+{% if object.status == 'unknown' %}
+<div class="alert alert-warning mt-3">Investigate the Message-ID in your provider's records. An unknown outcome cannot be resent. Confirm acceptance or nonacceptance only after checking the provider.</div>
+{% if perms.outbound_email.send_email %}<form method="post" class="card card-body" action="{% url 'outbound_email:resolve' object.pk %}">{% csrf_token %}{{ resolution_form.as_p }}<button class="btn btn-outline-primary">Record Verified Outcome — no email will be sent</button></form>{% endif %}
+{% endif %}
+{% if object.resolved_at %}<section class="card card-body mt-3"><h2 class="h6">Investigation</h2><p>{{ object.resolved_at }} · {{ object.resolved_by }}</p><div style="white-space: pre-wrap;">{{ object.resolution_note }}</div></section>{% endif %}
+{% endblock %}

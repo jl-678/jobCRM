@@ -1,0 +1,15 @@
+<fieldset class="mt-2" data-inline-section>
+  <div class="form-check">
+    {{ toggle }} <label class="form-check-label" for="{{ toggle.id_for_label }}">{{ toggle.label }}</label>
+  </div>
+  <fieldset class="border rounded p-3 mt-2" id="inline-related-fields" data-inline-fields {% if not toggle.value %}hidden disabled{% endif %}>
+    <legend class="float-none w-auto px-1 fs-6">{{ related_title }}</legend>
+    {{ inline_form.non_field_errors }}
+    {% for field in inline_form %}
+      <div class="mb-3">
+        {{ field.label_tag }} {{ field }} {{ field.errors }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      </div>
+    {% endfor %}
+  </fieldset>
+</fieldset>

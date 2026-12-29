@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Delete document{% endblock %}{% block content %}<h1 class="h3">Delete document?</h1><p>{{ object }}</p><p>This document and its stored file will be removed.</p><form method="post">{% csrf_token %}<button class="btn btn-danger">Confirm delete</button> <a href="{{ object.job.get_absolute_url }}">Cancel</a></form>{% endblock %}

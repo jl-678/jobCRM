@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Recover from backup{% endblock %}
+{% block content %}
+<h1 class="h2">Recover from backup</h1>
+<p>Upload a backup created by Download backup. You will review it before replacing any data.</p>
+<p>This restores every account and workspace, including uploaded files. Application code and deployment settings stay as configured.</p>
+<form method="post" enctype="multipart/form-data" class="card card-body">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Upload and review</button>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:detail' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

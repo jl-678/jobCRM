@@ -1,0 +1,27 @@
+[Unit]
+Description=Job Search CRM (Gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=jobcrm
+Group=jobcrm
+WorkingDirectory=/opt/jobcrm
+EnvironmentFile=/etc/jobcrm/jobcrm.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/jobcrm/.venv/bin/gunicorn --config /opt/jobcrm/gunicorn.conf.py config.wsgi:application
+ExecReload=/bin/kill -HUP $MAINPID
+KillSignal=SIGTERM
+TimeoutStopSec=45
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/jobcrm
+
+[Install]
+WantedBy=multi-user.target

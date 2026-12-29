@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ object }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ object }}</h1>
+    <p class="text-body-secondary small mb-0">{{ workspace.name }}</p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'outbound_email:compose' object.pk %}">Compose Email</a>
+    <a class="btn btn-primary btn-sm" href="{% url 'contacts:update' object.pk %}">Edit</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url 'contacts:delete' object.pk %}">Delete</a>
+    <a class="small" href="{% url 'contacts:list' %}">Back to list</a>
+  </div>
+</div>
+<div class="row g-3">
+  <section class="col-lg-7" aria-labelledby="contact-information">
+    <div class="card card-body h-100">
+      <h2 class="h6 mb-3" id="contact-information">Contact information</h2>
+      <dl class="row contact-details mb-0">
+        <dt class="col-sm-3">Company</dt>
+        <dd class="col-sm-9">{% if object.company %}<a href="{{ object.company.get_absolute_url }}">{{ object.company }}</a>{% else %}—{% endif %}</dd>
+        <dt class="col-sm-3">Title</dt><dd class="col-sm-9">{{ object.job_title|default:'—' }}</dd>
+        <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ object.email|default:'—' }}</dd>
+        <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ object.phone|default:'—' }}</dd>
+        <dt class="col-sm-3">Relationship</dt><dd class="col-sm-9">{{ object.get_relationship_type_display|default:'—' }}</dd>
+        {% if object.linkedin_url %}<dt class="col-sm-3">LinkedIn</dt><dd class="col-sm-9"><a href="{{ object.linkedin_url }}" target="_blank" rel="noopener noreferrer">{{ object.linkedin_url }}</a></dd>{% endif %}
+      </dl>
+    </div>
+  </section>
+  <section class="col-lg-5" aria-labelledby="contact-notes">
+    <div class="card card-body h-100">
+      <h2 class="h6 mb-2" id="contact-notes">Notes</h2>
+      <div class="text-break">{{ object.notes|default:'No notes.'|linebreaksbr }}</div>
+    </div>
+  </section>
+</div>
+<section class="card card-body mt-3"><h2 class="h6">Associated jobs</h2><ul class="mb-0">{% for link in job_links %}<li><a href="{{ link.job.get_absolute_url }}">{{ link.job }}</a> · {{ link.get_role_display }} · {{ link.job.get_status_display }}</li>{% empty %}<li>No associated jobs.</li>{% endfor %}</ul></section>{% include 'outbound_email/panel.html' %}{% include 'outreach/panel.html' %}{% include 'partials/related_history.html' %}{% endblock %}

@@ -1,0 +1,4 @@
+<div class="card card-body">
+  <dl class="row mb-0"><dt class="col-sm-3">Integrated sending</dt><dd class="col-sm-9">{{ email_enabled|yesno:'Enabled,Disabled' }}</dd><dt class="col-sm-3">Sender</dt><dd class="col-sm-9 text-break">{{ email_sender }}</dd><dt class="col-sm-3">Reply-To</dt><dd class="col-sm-9">{{ email_reply_to }}</dd><dt class="col-sm-3">SMTP host</dt><dd class="col-sm-9 text-break">{{ email_host|default:'Not configured' }}</dd><dt class="col-sm-3">Connection</dt><dd class="col-sm-9">{% if email_simulated %}Local development simulation{% else %}{{ email_mode }}{% endif %}</dd></dl>
+  {% for error in email_configuration_errors %}<p class="text-body-secondary mb-1">{{ error }}</p>{% endfor %}
+</div>

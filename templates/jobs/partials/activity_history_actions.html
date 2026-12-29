@@ -1,0 +1,11 @@
+{% if activity.is_completed_task %}
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-sm btn-outline-primary" href="{{ activity.get_absolute_url }}">View task<span class="visually-hidden">: {{ activity.subject }}</span></a>
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'tasks:update' activity.pk %}">Edit task<span class="visually-hidden">: {{ activity.subject }}</span></a>
+</div>
+{% else %}
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-sm btn-outline-primary" href="{{ activity.get_absolute_url }}">View activity<span class="visually-hidden">: {{ activity.subject }}</span></a>
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'activities:update' activity.pk %}">Edit activity<span class="visually-hidden">: {{ activity.subject }}</span></a>
+</div>
+{% endif %}

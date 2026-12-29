@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Outreach · {{ object.contact }}{% endblock %}
+{% block content %}
+<h1 class="h3">Outreach: {{ object.contact }}</h1>
+<p><a href="{{ object.contact.get_absolute_url }}">View contact</a>{% if object.job %} · <a href="{{ object.job.get_absolute_url }}">{{ object.job }}</a>{% else %} · Contact-only outreach{% endif %}</p>
+{% if object.is_ended %}
+<div class="alert alert-secondary" role="status">
+  <h2 class="h5 mb-1">{{ object.status_label }} — follow-ups stopped</h2>
+  <p class="mb-0">This sequence has ended. No further outreach follow-ups are suggested. Recorded outreach and tasks are kept below for reference.</p>
+</div>
+{% else %}<p><span class="badge fs-6 {% if object.effective_status == 'active' %}text-bg-primary{% else %}text-bg-secondary{% endif %}">{{ object.status_label }}</span></p>{% endif %}
+<p class="text-body-secondary">{{ object.touches|length }} recorded touch{{ object.touches|length|pluralize }}</p>
+<p>Touch 1: professional introduction · Touch 2: personal follow-up · Touch 3: optional value-added follow-up.</p>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if next_touch_stage %}<a class="btn btn-primary" href="{% url 'activities:create' %}?contact={{ object.contact_id }}{% if object.job_id %}&amp;job={{ object.job_id }}{% endif %}&amp;outreach_stage={{ next_touch_stage }}">Record Touch {{ next_touch_number }}</a>{% endif %}
+  {% if proposed %}<a class="btn btn-outline-primary" href="{% url 'outreach:follow_up' object.pk proposed.stage %}">Create follow-up task</a>{% elif next_follow_up_task %}<a class="btn btn-outline-primary" href="{{ next_follow_up_task.get_absolute_url }}">View follow-up task</a>{% endif %}
+  <a class="btn btn-outline-primary" href="{% url 'activities:create' %}?contact={{ object.contact_id }}{% if object.job_id %}&amp;job={{ object.job_id }}{% endif %}">Log Activity / Incoming Reply</a>
+  {% if can_compose %}<a class="btn btn-outline-primary" href="{% url 'outbound_email:compose' object.contact_id %}?job={% if object.job_id %}{{ object.job_id }}{% endif %}{% if next_touch_stage %}&amp;outreach_stage={{ next_touch_stage }}{% endif %}">Compose Email</a>{% else %}<a class="btn btn-outline-primary" href="{{ object.job.get_absolute_url }}">Link contact to this opportunity to compose email</a>{% endif %}
+</div>
+{% if next_touch_stage %}<p>Already sent your follow-up? Use Record Touch {{ next_touch_number }}. To send it here, use Compose Email. Saving the activity or successfully sending the email completes the matching follow-up task automatically.</p>{% endif %}
+{% if proposed %}<section class="card card-body mb-3"><h2 class="h6">Suggested next step: {{ proposed.label }}</h2><p>Suggested window: {{ proposed.earliest }} – {{ proposed.latest }} (Monday–Friday; holidays are not excluded). The date is editable.</p><div style="white-space: pre-wrap;">{{ proposed.description }}</div></section>{% endif %}
+<section class="card card-body mb-3"><h2 class="h6">Recorded outreach</h2>{% for activity in object.touches %}<div class="border-top py-2"><a href="{{ activity.get_absolute_url }}">{{ activity.subject }}</a><div class="small">{{ activity.get_outreach_stage_display }} · {{ activity.occurred_at }}</div></div>{% empty %}<p>No touches recorded.</p>{% endfor %}</section>
+<section class="card card-body mb-3"><h2 class="h6">Follow-up tasks</h2>{% for follow_up in follow_ups %}<div class="border-top py-2"><a href="{{ follow_up.task.get_absolute_url }}">{{ follow_up.task }}</a><div class="small">{{ follow_up.task.get_status_display }} · {{ follow_up.task.due_date|default:'Unscheduled' }}{% if follow_up.is_paused %} · Outreach reminders paused{% endif %}</div></div>{% empty %}<p>No outreach follow-up tasks created.</p>{% endfor %}</section>
+{% if not object.is_ended %}<section class="card card-body"><h2 class="h6">Stop follow-ups to this person</h2>
+<p>{% if object.job %}Use this when you want to stop introductory follow-ups to {{ object.contact }} for {{ object.job }}. This affects only this contact and job; it does not change the job status or follow-ups to other people.{% else %}Use this when you want to stop introductory follow-ups to {{ object.contact }} in this contact-only sequence. Follow-ups linked to individual jobs are separate.{% endif %}</p>
+<p>Choose “They responded” to pause unfinished sequence tasks and their reminders. Other reasons cancel unfinished sequence tasks. Completed tasks keep their status. You can continue the conversation using Log Activity / Incoming Reply or Compose Email.</p>
+{% if object.job %}<p>If the job itself has ended, change its status to Closed on the job page; that stops its sequences automatically.</p>{% endif %}<form method="post" action="{% url 'outreach:status' object.pk %}">{% csrf_token %}{{ status_form.as_p }}<button class="btn btn-outline-primary">Stop follow-ups</button></form></section>{% endif %}
+{% if object.status_note %}<section class="card card-body mt-3"><h2 class="h6">Outcome note</h2><div class="text-break" style="white-space: pre-wrap;">{{ object.status_note }}</div></section>{% endif %}
+{% endblock %}

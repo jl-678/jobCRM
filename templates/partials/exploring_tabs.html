@@ -1,0 +1,4 @@
+<nav aria-label="Exploring type" class="nav nav-tabs mb-3">
+  <a class="nav-link {% if request.resolver_match.namespace == 'exploring' %}active{% endif %}" href="{% url 'exploring:list' %}" {% if request.resolver_match.namespace == 'exploring' %}aria-current="page"{% endif %}>Jobs</a>
+  <a class="nav-link {% if request.resolver_match.namespace == 'exploring_contacts' %}active{% endif %}" href="{% url 'exploring_contacts:list' %}" {% if request.resolver_match.namespace == 'exploring_contacts' %}aria-current="page"{% endif %}>Contacts</a>
+</nav>

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h2">{{ title }}</h1>
+<form method="post" class="card card-body contact-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    {% if field.name != 'add_job' %}
+      <div class="mb-3">{{ field.label_tag }} {{ field }} {{ field.errors }}</div>
+    {% endif %}
+  {% endfor %}
+  {% include 'partials/inline_related_form.html' with toggle=form.add_job related_title='Job for this company' %}
+  <div class="d-flex gap-2 mt-3">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
+  </div>
+</form>
+<script src="{% static 'js/inline-related-form.js' %}" defer></script>
+{% endblock %}

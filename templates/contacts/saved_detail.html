@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{ object }} · Exploring{% endblock %}
+{% block content %}
+<h1 class="h2">{{ object }}</h1>
+<p><span class="badge fs-6 {% if object.status == 'exploring' %}text-bg-primary{% else %}text-bg-secondary{% endif %}">{{ object.get_status_display }}</span> <span class="ms-2">Interest: {{ object.get_interest_display }}</span></p>
+{% if object.company_name or object.job_title %}<p>{{ object.company_name }}{% if object.company_name and object.job_title %} · {% endif %}{{ object.job_title }}</p>{% endif %}
+{% if object.email %}<p>{{ object.email }}</p>{% endif %}{% if object.linkedin_url %}<p><a href="{{ object.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn profile</a></p>{% endif %}
+<section class="card card-body mb-3"><h2 class="h5">Why reconnect / notes</h2>{{ object.notes|default:'No notes.'|linebreaks }}</section>
+{% if object.status == 'exploring' %}<a class="btn btn-primary" href="{% url 'exploring_contacts:convert' object.pk %}">Convert to contact</a> <a class="btn btn-outline-secondary" href="{% url 'exploring_contacts:edit' object.pk %}">Edit</a><form method="post" action="{% url 'exploring_contacts:dismiss' object.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-outline-secondary">Dismiss</button></form>
+{% elif object.status == 'converted' %}<p>Converted {{ object.converted_at }}. {% if object.converted_contact_id %}<a class="btn btn-primary" href="{{ object.converted_contact.get_absolute_url }}">Open contact</a>{% else %}Linked contact deleted. The original saved details are preserved here.{% endif %}</p>
+{% else %}<form method="post" action="{% url 'exploring_contacts:restore' object.pk %}">{% csrf_token %}<button class="btn btn-outline-primary">Restore to Explore</button></form>{% endif %}
+<p class="small text-body-secondary mt-3">Saved {{ object.created_at }} · Updated {{ object.updated_at }}</p>
+<a href="{% url 'exploring_contacts:list' %}">Back to Exploring contacts</a>
+{% endblock %}

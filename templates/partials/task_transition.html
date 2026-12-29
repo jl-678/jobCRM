@@ -1,0 +1,14 @@
+<div class="d-flex justify-content-end align-items-start gap-2 ms-auto flex-shrink-0 text-nowrap">
+{% if task.status == 'open' and not task.completion_activity %}<a class="btn btn-sm btn-outline-primary" href="{% url 'activities:create' %}?task={{ task.pk }}">Log activity &amp; complete</a>{% endif %}
+{% if task.status == 'open' %}{% url 'tasks:complete' task.pk as transition_url %}{% else %}{% url 'tasks:reopen' task.pk as transition_url %}{% endif %}
+<form method="post" action="{{ transition_url }}" hx-post="{{ transition_url }}" hx-target="#main-content" hx-select="#main-content" hx-swap="outerHTML" hx-disabled-elt="find button">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button class="btn btn-sm btn-outline-success" type="submit">{% if task.status == 'open' %}Complete{% else %}Reopen{% endif %}</button>
+</form>
+{% if task.status == 'open' or task.status == 'paused' %}
+<form method="post" action="{% url 'tasks:cancel' task.pk %}">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button class="btn btn-sm btn-outline-secondary" type="submit">Cancel task</button>
+</form>
+{% endif %}
+</div>

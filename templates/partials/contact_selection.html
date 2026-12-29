@@ -1,0 +1,13 @@
+<fieldset data-contact-selection>
+  <legend class="fs-6">Contacts</legend>
+  <div class="border rounded p-3 contact-choices">
+    {% for choice in field %}
+      <div class="form-check" data-contact-choice>
+        {{ choice.tag }}
+        <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+        <span class="form-text" data-contact-unrelated hidden>Not linked to this company or job.</span>
+      </div>
+    {% endfor %}
+    <p class="text-body-secondary mb-0" data-no-contacts hidden>No contacts linked to this company or job.</p>
+  </div>
+</fieldset>

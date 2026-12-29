@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h2">{{ title }}</h1>
+{% if conversion %}
+<p>Review the details to create a normal contact, or select someone already in your CRM. You can add a follow-up task from the contact page.</p>
+{% if form.suggested_contacts %}<section class="alert alert-info"><h2 class="h6">Possible existing contacts</h2><ul class="mb-0">{% for contact in form.suggested_contacts %}<li>{{ contact }}{% if contact.company %} · {{ contact.company }}{% endif %}{% if contact.email %} · {{ contact.email }}{% endif %}</li>{% endfor %}</ul><p class="mb-0 mt-2">Select the matching person under “Use an existing contact” to preserve their history.</p></section>{% endif %}
+{% if form.suggested_companies %}<p>Existing companies with this name: {% for company in form.suggested_companies %}{{ company }}{% if not forloop.last %}, {% endif %}{% endfor %}. Select one below if appropriate.</p>{% endif %}
+{% else %}<p>A first name is enough to save someone for consideration. Add what you know and why you might reconnect.</p>{% endif %}
+<form method="post" class="card card-body">{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<div class="mb-3">{{ field.label_tag }} {{ field }} {{ field.errors }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}</div>{% endfor %}
+<div><button class="btn btn-primary">{{ save_label }}</button> <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a></div>
+</form>
+{% endblock %}

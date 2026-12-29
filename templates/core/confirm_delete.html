@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}Confirm deletion{% endblock %}
+{% block content %}<h1 class="h2">Delete {{ object }}?</h1><p>This cannot be undone. Related contacts will be preserved when deleting a company.</p><form method="post">{% csrf_token %}<button class="btn btn-danger">Confirm delete</button> <a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}">Cancel</a></form>{% endblock %}

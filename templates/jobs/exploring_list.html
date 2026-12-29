@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Exploring{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h2">Exploring</h1><a class="btn btn-primary" href="{% url 'exploring:create' %}">Quick Save</a></div>
+{% include 'partials/exploring_tabs.html' %}
+<p>Saved opportunities enter the CRM only when you choose Pursue.</p>
+<p><a href="{% url 'exploring:list' %}?reset=1">Reset filters</a></p>
+<nav aria-label="Saved opportunity status" class="mb-3">{% for value,label in statuses %}<a class="me-3" href="?status={{ value }}&amp;sort={{ sort }}">{{ label }}</a>{% endfor %}</nav>
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+<caption>Saved opportunities. Click a column heading to sort; click again to reverse.</caption>
+<thead><tr>{% for header in sort_headers %}<th scope="col" aria-sort="{{ header.direction }}"><a href="?status={{ status }}&amp;sort={{ header.next }}">{{ header.label }}{% if header.direction == 'ascending' %} ↑{% elif header.direction == 'descending' %} ↓{% endif %}</a></th>{% endfor %}<th scope="col">Actions</th></tr></thead>
+<tbody>{% for item in object_list %}
+<tr>
+<td>{{ item.company_name|default:'Unknown company' }}</td>
+<td><a href="{{ item.get_absolute_url }}">{{ item.job_title|default:'Untitled job' }}</a><div class="small text-muted">Saved {{ item.created_at }}</div></td>
+<td style="overflow-wrap: anywhere"><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Link</a></td>
+<td style="min-width: 12rem; overflow-wrap: anywhere">{{ item.notes|linebreaksbr }}</td>
+<td>{{ item.get_interest_display }}</td>
+<td>{% if item.status == 'exploring' %}<a class="btn btn-primary btn-sm mb-1" href="{% url 'exploring:pursue' item.pk %}">Pursue</a> <a class="btn btn-outline-secondary btn-sm" href="{% url 'exploring:edit' item.pk %}">Edit</a> <form method="post" action="{% url 'exploring:dismiss' item.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-danger btn-sm">Dismiss</button></form>{% else %}<a href="{{ item.get_absolute_url }}">Details</a>{% if item.status == 'dismissed' %} <form method="post" action="{% url 'exploring:restore' item.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-primary btn-sm">Restore to Exploring</button></form>{% endif %}{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6">No saved opportunities in this view.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if is_paginated %}<nav aria-label="Pages">{% if page_obj.has_previous %}<a href="?status={{ status }}&amp;sort={{ sort }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %} Page {{ page_obj.number }} of {{ paginator.num_pages }} {% if page_obj.has_next %}<a href="?status={{ status }}&amp;sort={{ sort }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+{% endblock %}

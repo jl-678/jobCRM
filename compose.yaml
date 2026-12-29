@@ -1,0 +1,44 @@
+services:
+  web: &application
+    image: ${JOBCRM_IMAGE:-ghcr.io/jl-678/jobcrm:latest}
+    env_file:
+      - ${JOBCRM_ENV_FILE:-.env.production}
+    environment:
+      DEBUG: "False"
+      TRUST_PROXY_HEADERS: "True"
+      SQLITE_PATH: /app/data/db.sqlite3
+      MEDIA_ROOT: /app/media
+      BACKUP_ROOT: /app/backups
+      STATIC_ROOT: /app/staticfiles
+      GUNICORN_BIND: 0.0.0.0:8000
+    ports:
+      - "${JOBCRM_BIND_ADDRESS:-127.0.0.1}:${JOBCRM_PORT:-8000}:8000"
+    volumes:
+      - data:/app/data
+      - media:/app/media
+      - backups:/app/backups
+    restart: unless-stopped
+    stop_grace_period: 45s
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "scripts/healthcheck.py"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+  notifications:
+    <<: *application
+    command: ["python", "manage.py", "notification_worker"]
+    ports: []
+    healthcheck:
+      test: ["CMD", "python", "scripts/notification-healthcheck.py"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+volumes:
+  data:
+  media:
+  backups:

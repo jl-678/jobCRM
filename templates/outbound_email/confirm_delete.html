@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Delete email record{% endblock %}
+{% block content %}
+<h1 class="h3">Delete email record?</h1>
+<p>{{ object }} · {{ object.get_status_display }}{% if object.purpose == 'test' %} · Test{% endif %}</p>
+{% if object.status == 'sending' %}
+<p>This email is currently being sent. You can delete the record after sending finishes.</p>
+<a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}">Back to email</a>
+{% else %}
+<p>This removes the saved email record. It does not recall a sent email.{% if object.activity_id %} The linked activity and outreach history will be kept.{% endif %}</p>
+<form method="post">{% csrf_token %}<button class="btn btn-danger">Delete email record</button> <a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}">Cancel</a></form>
+{% endif %}
+{% endblock %}

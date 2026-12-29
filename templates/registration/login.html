@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+  <div class="card login-card mx-auto mt-4 shadow-sm">
+    <div class="card-body p-4">
+      <h1 class="h3 mb-2">Log in</h1>
+      <p class="text-body-secondary">Open your job search workspace.</p>
+      {% if form.errors %}
+        <div class="alert alert-danger" role="alert">Your username and password could not be verified. Please try again.</div>
+      {% endif %}
+      <form method="post" action="{% url 'accounts:login' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label class="form-label" for="id_username">Username</label>
+          <input type="text" class="form-control" name="username" id="id_username" value="{{ form.username.value|default_if_none:'' }}" maxlength="150" autocomplete="username" autocapitalize="none" required autofocus>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="id_password">Password</label>
+          <input type="password" class="form-control" name="password" id="id_password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Log in</button>
+      </form>
+      <p class="small text-body-secondary mt-3 mb-0">Accounts are created by an administrator.</p>
+    </div>
+  </div>
+{% endblock %}

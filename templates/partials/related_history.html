@@ -1,0 +1,17 @@
+<div class="d-flex flex-wrap gap-2 mt-3">
+  <a class="btn btn-sm btn-outline-primary" href="{% url 'activities:create' %}?{{ related_kind }}={{ object.pk }}">Log Activity</a>
+  <a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:create' %}?{{ related_kind }}={{ object.pk }}">Add Task</a>
+</div>
+<div class="row g-3 mt-0">
+  <section class="col-lg-6"><div class="card card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <h2 class="h6 mb-0">Activity history</h2>
+      <a class="btn btn-sm btn-outline-primary" href="{{ history_url }}">View Full History</a>
+    </div>
+    {% for activity in history_entries %}<div class="border-top py-2"><a href="{{ activity.get_absolute_url }}">{{ activity.subject }}</a><div class="small text-body-secondary">{{ activity.occurred_at }} · {{ activity.get_activity_type_display }}{% if activity.outreach_stage %} · {{ activity.get_outreach_stage_display }}{% endif %}</div>{% if related_kind == 'job' and activity.notes %}<p class="small text-break mb-0">{{ activity.notes|truncatechars:160 }}</p>{% endif %}</div>{% empty %}<p class="mb-0">No activities.</p>{% endfor %}
+  </div></section>
+  <section class="col-lg-6"><div class="card card-body"><h2 class="h6">Open tasks</h2>
+    {% for task in related_tasks %}<div class="d-flex justify-content-between gap-2 border-top py-2"><div><a href="{{ task.get_absolute_url }}">{{ task }}</a><div class="small text-body-secondary">{{ task.due_date|default:'Unscheduled' }} · {{ task.get_priority_display }}</div></div>{% include 'partials/task_transition.html' %}</div>{% empty %}<p class="mb-0">No open tasks.</p>{% endfor %}
+    <a class="small mt-2" href="{% url 'tasks:list' %}?view=completed&amp;{{ related_kind }}={{ object.pk }}">Completed tasks</a>
+  </div></section>
+</div>

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Preview Email{% endblock %}
+{% block content %}
+<h1 class="h3">Preview Email{% if object.purpose == 'test' %} — Test{% endif %}</h1>
+{% if object.is_simulated %}<div class="alert alert-warning">Development simulation: no message will be delivered through SMTP.</div>{% endif %}
+{% include 'outbound_email/message.html' %}
+{% if object.completed_task %}
+  {% if completed_task_will_close %}
+    <div class="alert alert-info mt-3">Sending this email will also mark task <strong>{{ object.completed_task }}</strong> completed and link it to the logged activity.</div>
+  {% else %}
+    <div class="alert alert-warning mt-3">Linked task <strong>{{ object.completed_task }}</strong> is already {{ object.completed_task.get_status_display|lower }} or linked to another activity and will not be changed when sending.</div>
+  {% endif %}
+{% endif %}
+{% for error in email_configuration_errors %}<div class="alert alert-warning mt-3">{{ error }}</div>{% endfor %}
+<div class="d-flex flex-wrap gap-2 mt-3">
+  {% if perms.outbound_email.send_email and not email_configuration_errors %}
+  <form method="post" action="{% url 'outbound_email:send' object.pk %}">{% csrf_token %}<input type="hidden" name="confirmation" value="{{ confirmation }}"><button class="btn btn-primary">{% if object.is_simulated %}Confirm Simulated Send{% else %}Confirm Send{% endif %}</button></form>
+  {% elif not perms.outbound_email.send_email %}<p>Your account needs the outbound email sending permission to send.</p>{% endif %}
+  {% if object.contact and object.purpose == 'outreach' %}<a class="btn btn-outline-secondary" href="{% url 'outbound_email:edit' object.pk %}">Return to Editing</a>{% endif %}
+  <a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}">Cancel — keep draft</a>
+  {% include 'outbound_email/delete_button.html' with email=object %}
+</div>
+<p class="form-text">Nothing is sent until you confirm. The signature above is part of the message.</p>
+{% endblock %}

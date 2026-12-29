@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}Confirm deletion{% endblock %}
+{% block content %}<h1 class="h3">Delete {{ object }}?</h1><p>Related records will be preserved.</p><form method="post">{% csrf_token %}<button class="btn btn-danger">Confirm delete</button> <a href="{{ object.get_absolute_url }}">Cancel</a></form>{% endblock %}

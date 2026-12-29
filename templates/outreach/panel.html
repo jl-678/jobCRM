@@ -1,0 +1,13 @@
+<section class="card card-body mt-3">
+  <h2 class="h6">Outreach sequences</h2>
+  {% for sequence in outreach_sequences %}{% include 'outreach/sequence_row.html' %}{% empty %}
+    {% if ended_outreach_sequences %}<p>No ongoing outreach sequences.</p>{% else %}<p class="mb-0">Choose an outreach stage when logging a contact activity or composing an email to start tracking. Follow-up tasks are optional.</p>{% endif %}
+  {% endfor %}
+  {% if ended_outreach_sequences %}
+  <details class="mt-2">
+    <summary class="fw-semibold">Ended sequences ({{ ended_outreach_sequences|length }}) <span class="badge text-bg-secondary">Follow-ups stopped</span></summary>
+    <p class="small text-body-secondary mt-2">Kept for reference. These sequences have ended and no further outreach follow-ups are suggested.</p>
+    {% for sequence in ended_outreach_sequences %}{% include 'outreach/sequence_row.html' %}{% endfor %}
+  </details>
+  {% endif %}
+</section>

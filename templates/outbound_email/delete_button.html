@@ -1,0 +1,5 @@
+{% if email.status == 'sending' %}
+<button class="btn btn-outline-danger btn-sm" disabled title="Available after sending finishes">Delete</button>
+{% else %}
+<a class="btn btn-outline-danger btn-sm" href="{% url 'outbound_email:delete' email.pk %}" aria-label="Delete email record: {{ email }}">Delete</a>
+{% endif %}

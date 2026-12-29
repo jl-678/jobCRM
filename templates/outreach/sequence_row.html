@@ -1,0 +1,7 @@
+<div class="border-top py-3">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="badge fs-6 {% if sequence.effective_status == 'active' %}text-bg-primary{% else %}text-bg-secondary{% endif %}">{{ sequence.status_label }}</span>
+    <a href="{{ sequence.get_absolute_url }}">{{ sequence }}</a>
+  </div>
+  <div class="small text-body-secondary mt-1">{{ sequence.touches|length }} recorded touch{{ sequence.touches|length|pluralize }}</div>
+</div>

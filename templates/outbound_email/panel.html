@@ -1,0 +1,4 @@
+<section class="card card-body mt-3">
+  <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h2 class="h6 mb-0">Email drafts and recent attempts</h2><a href="{% url 'outbound_email:list' %}?{{ related_kind }}={{ object.pk }}">Email records</a></div>
+  {% for email in email_records %}<div class="d-flex justify-content-between align-items-start gap-2 border-top py-2"><div><a href="{{ email.get_absolute_url }}">{{ email }}</a><div class="small text-body-secondary">{{ email.get_status_display }} · {{ email.updated_at }}{% if email.is_simulated %} · Simulated{% endif %}</div></div>{% include 'outbound_email/delete_button.html' %}</div>{% empty %}<p class="mb-0">No email drafts or attempts.</p>{% endfor %}
+</section>

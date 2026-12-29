@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Today{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div><h1 class="h3 mb-1">Today</h1><p class="small text-body-secondary mb-0">{{ today }} · {{ workspace.name }}</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-primary btn-sm" href="{% url 'tasks:create' %}">Add Task</a><a class="btn btn-outline-primary btn-sm" href="{% url 'activities:create' %}">Log Activity</a></div>
+</div>
+<div class="row g-2 mb-3">
+  <div class="col-6 col-lg-3"><a class="card card-body text-decoration-none" href="{% url 'tasks:list' %}?view=overdue"><span class="small">Overdue tasks</span><strong class="h3 mb-0">{{ overdue_count }}</strong></a></div>
+  <div class="col-6 col-lg-3"><a class="card card-body text-decoration-none" href="{% url 'tasks:list' %}?view=today"><span class="small">Tasks due today</span><strong class="h3 mb-0">{{ due_today_count }}</strong></a></div>
+  <div class="col-6 col-lg-3"><a class="card card-body text-decoration-none" href="{% url 'jobs:list' %}?status=active"><span class="small">Active jobs</span><strong class="h3 mb-0">{{ active_job_count }}</strong></a></div>
+  <div class="col-6 col-lg-3"><a class="card card-body text-decoration-none" href="{% url 'jobs:list' %}?status=active&amp;inactive=1"><span class="small">Inactive jobs</span><strong class="h3 mb-0">{{ inactive_job_count }}</strong></a></div>
+</div>
+<section class="card card-body mb-3"><div class="d-flex justify-content-between"><h2 class="h5">Needs Attention</h2><a class="small" href="{% url 'tasks:list' %}">All tasks</a></div>
+{% for label,tasks in task_groups %}<h3 class="h6 mt-2">{{ label }}</h3>
+{% for task in tasks %}<div class="d-flex justify-content-between gap-2 border-top py-2"><div><a href="{{ task.get_absolute_url }}">{{ task.title }}</a><div class="small text-body-secondary">{{ task.due_date }} · {{ task.get_priority_display }}</div><div class="small d-flex flex-wrap gap-2">{% include 'partials/engagement_links.html' with object=task %}</div></div>{% include 'partials/task_transition.html' %}</div>{% empty %}<p class="small text-body-secondary mb-1">No tasks in this group.</p>{% endfor %}
+{% endfor %}</section>
+<section class="card card-body mb-3"><h2 class="h5">Opportunities in Play</h2><div class="table-responsive"><table class="table table-sm table-hover mb-0"><thead><tr><th>Company / Job</th><th>Status</th><th>Interest</th><th>Outreach plan</th><th>Networking status</th><th>Last activity</th><th>Next open task</th></tr></thead><tbody>
+{% for job in active_jobs %}<tr><td>{% if job.company %}<a class="small" href="{{ job.company.get_absolute_url }}">{{ job.company }}</a><br>{% endif %}<a href="{{ job.get_absolute_url }}">{{ job }}</a>{% if job.is_inactive %} <span class="badge text-bg-warning">Inactive</span>{% endif %}</td><td>{{ job.get_status_display }}</td><td>{{ job.get_interest_display }}</td><td>{{ job.get_outreach_plan_display }}</td><td>{% include 'jobs/networking_badge.html' with job=job %}</td><td>{% if job.last_activity_at %}{{ job.last_activity_at|date:'M j, Y' }}{% else %}<span class="text-body-secondary">No activity · created {{ job.created_at|date:'M j, Y' }}</span>{% endif %}</td><td>{% if job.next_task_id %}<a href="{% url 'tasks:detail' job.next_task_id %}">{{ job.next_task_title }}</a>{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="7">No active opportunities.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="card card-body"><div class="d-flex justify-content-between"><h2 class="h5">Recent Activities</h2><a class="small" href="{% url 'activities:list' %}">All activities</a></div>
+{% for activity in recent_activities %}<div class="border-top py-2"><a href="{{ activity.get_absolute_url }}">{{ activity.subject }}</a><div class="small text-body-secondary">{{ activity.occurred_at }} · {{ activity.get_activity_type_display }}</div><div class="small d-flex flex-wrap gap-2">{% include 'partials/engagement_links.html' with object=activity %}</div></div>{% empty %}<p class="small text-body-secondary mb-0">No activities recorded.</p>{% endfor %}
+</section>
+{% endblock %}

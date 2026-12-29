@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ object.job_title|default:'Saved opportunity' }}{% endblock %}
+{% block content %}
+<h1 class="h2">{{ object.job_title|default:'Untitled job' }}</h1>
+<p>{{ object.company_name|default:'Unknown company' }} · {{ object.get_status_display }} · Interest: {{ object.get_interest_display }}</p>
+<p><a href="{{ object.url }}" target="_blank" rel="noopener noreferrer">{{ object.url }}</a></p>
+<p>Saved {{ object.created_at }} · Updated {{ object.updated_at }}</p>
+<div class="mb-3"><h2 class="h5">Notes</h2>{{ object.notes|default:'No notes.'|linebreaks }}</div>
+{% if object.status == 'exploring' %}
+<a class="btn btn-primary" href="{% url 'exploring:pursue' object.pk %}">Pursue</a>
+<a class="btn btn-outline-secondary" href="{% url 'exploring:edit' object.pk %}">Edit</a>
+<form method="post" action="{% url 'exploring:dismiss' object.pk %}" class="mt-3">{% csrf_token %}<button class="btn btn-outline-danger">Dismiss saved opportunity</button></form>
+{% elif object.status == 'promoted' %}
+<p>Promoted {{ object.promoted_at }}. {% if object.promoted_job_id %}<a href="{{ object.promoted_job.get_absolute_url }}">Open CRM Job</a>{% else %}Linked job deleted.{% endif %}</p>
+{% endif %}
+<a class="d-block mt-3" href="{% url 'exploring:list' %}">Back to Exploring</a>
+{% endblock %}

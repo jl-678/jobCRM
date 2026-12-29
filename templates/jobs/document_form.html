@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Upload documents{% endblock %}
+{% block content %}
+<h1 class="h3">Upload documents for {{ job }}</h1>
+<p>Choose one file and a category in each row. Add more rows as needed, then upload all files together.</p>
+<p>PDF, DOCX, or UTF-8 TXT. Maximum 20 MB per file. Unused rows can be left blank.</p>
+<form method="post" enctype="multipart/form-data" class="card card-body" id="document-upload-form">
+  {% csrf_token %}
+  {% if upload_error %}<div class="alert alert-danger" role="alert">{{ upload_error }}</div>{% endif %}
+  {{ form.non_field_errors }}{{ form.file.errors }}{{ form.document_type.errors }}
+  {{ upload_rows.management_form }}
+  {{ upload_rows.non_form_errors }}
+  {% if form.is_bound %}<p>Please reselect your files before submitting again. Your categories are preserved.</p>{% endif %}
+  <div id="document-rows">
+    {% for row in upload_rows %}{% include 'jobs/partials/document_upload_row.html' %}{% endfor %}
+  </div>
+  <template id="document-row-template">{% include 'jobs/partials/document_upload_row.html' with row=upload_rows.empty_form %}</template>
+  <div class="mb-3"><button class="btn btn-outline-secondary" type="button" id="add-document-row" hidden>Add another file</button></div>
+  <div><button class="btn btn-primary" type="submit">Upload all files</button> <a href="{{ job.get_absolute_url }}">Cancel</a></div>
+</form>
+<script src="{% static 'js/document-upload.js' %}" defer></script>
+{% endblock %}
